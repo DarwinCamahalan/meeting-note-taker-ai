@@ -28,7 +28,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     monthly: 20,
     annual: 200,
     perSeat: false,
-    tagline: 'For daily interviews & calls.',
+    tagline: 'For people on calls every day.',
     features: [
       '1,200 live minutes / month + overage',
       'Haiku + Sonnet real-time answers',

@@ -51,7 +51,7 @@ export interface UseCase {
 }
 
 export const USE_CASES: readonly UseCase[] = [
-  { title: 'Interview prep & live', body: 'Rehearse, then stay sharp with cues grounded in the role.' },
+  { title: 'Interview practice', body: 'Rehearse your answers before the real thing, with feedback grounded in the role.' },
   { title: 'Sales calls', body: 'Objection handling and next-best-question, in the moment.' },
   { title: 'Support', body: 'Surface the right KB answer without leaving the call.' },
   { title: 'Meeting notes', body: 'A clean transcript and summary, disclosed to the room.' },
