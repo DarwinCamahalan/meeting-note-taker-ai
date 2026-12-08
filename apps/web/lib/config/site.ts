@@ -6,9 +6,9 @@
 export const SITE = {
   name: 'AssistMe',
   /** Provisional brand — see docs/01-product-vision.md. */
-  tagline: 'Your private AI copilot for live meetings and interviews.',
+  tagline: 'Your private AI copilot for live meetings and calls.',
   description:
-    'AssistMe is a content-protected desktop overlay that transcribes your call in real time and surfaces AI cues only you can see — for interviews, sales, support, and meeting notes.',
+    'AssistMe transcribes your call in real time and suggests what to say next, grounded in your own notes and documents. Built for sales calls, customer support, team meetings and interview practice.',
 } as const;
 
 /** Public site origin, used for canonical/OG URLs. */
