@@ -1,5 +1,6 @@
 import { CtaBand } from '@/features/marketing/cta-band';
 import { Hero } from '@/features/marketing/hero';
+import { HowItWorks } from '@/features/marketing/how-it-works';
 import { UseCases } from '@/features/marketing/use-cases';
 import { ValueProps } from '@/features/marketing/value-props';
 
@@ -12,6 +13,7 @@ export default function HomePage() {
     <>
       <Hero />
       <ValueProps />
+      <HowItWorks />
       <UseCases />
       <CtaBand />
     </>

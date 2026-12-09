@@ -11,6 +11,7 @@ export interface NavLink {
 
 export const NAV_LINKS: readonly NavLink[] = [
   { href: '/#features', label: 'Features' },
+  { href: '/#how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/download', label: 'Download' },
 ];
@@ -48,11 +49,34 @@ export const VALUE_PROPS: readonly ValueProp[] = [
 export interface UseCase {
   title: string;
   body: string;
+  /** Inline SVG glyph key rendered by the UseCases grid. */
+  icon: 'mic' | 'chart' | 'lifebuoy' | 'notes';
 }
 
 export const USE_CASES: readonly UseCase[] = [
-  { title: 'Interview practice', body: 'Rehearse your answers before the real thing, with feedback grounded in the role.' },
-  { title: 'Sales calls', body: 'Objection handling and next-best-question, in the moment.' },
-  { title: 'Support', body: 'Surface the right KB answer without leaving the call.' },
-  { title: 'Meeting notes', body: 'A clean transcript and summary, disclosed to the room.' },
+  { icon: 'mic', title: 'Interview practice', body: 'Rehearse your answers before the real thing, with feedback grounded in the role.' },
+  { icon: 'chart', title: 'Sales calls', body: 'Objection handling and next-best-question, in the moment.' },
+  { icon: 'lifebuoy', title: 'Support', body: 'Surface the right KB answer without leaving the call.' },
+  { icon: 'notes', title: 'Meeting notes', body: 'A clean transcript and summary, disclosed to the room.' },
+];
+
+export interface HowStep {
+  title: string;
+  body: string;
+}
+
+/** The three steps from install to the first suggestion, shown on the landing page. */
+export const HOW_STEPS: readonly HowStep[] = [
+  {
+    title: 'Download and sign in',
+    body: 'Install the desktop app for macOS, Windows or Linux and approve the sign-in from your browser.',
+  },
+  {
+    title: 'Add your context',
+    body: 'Upload your notes, resume, job description or knowledge base. Suggestions are grounded in them.',
+  },
+  {
+    title: 'Join your call',
+    body: 'Start listening. The transcript and suggestions appear in an overlay that only you can see.',
+  },
 ];
