@@ -54,7 +54,10 @@ export function Hero3D(): React.JSX.Element {
   return (
     <div ref={ref} className="relative mx-auto aspect-[16/10] w-full max-w-md">
       {showScene ? (
-        <Scene paused={!inView} />
+        // Fade the backdrop plane's hard edges into the page so the scene has no visible box.
+        <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,#000_50%,transparent_72%)]">
+          <Scene paused={!inView} />
+        </div>
       ) : (
         <HeroPoster reason={reducedMotion ? 'reduced-motion' : webglReady ? 'offscreen' : 'no-webgl'} />
       )}
