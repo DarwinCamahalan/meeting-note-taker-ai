@@ -73,6 +73,17 @@
   }
 }
 
+/* Talking bars in the hero demo's call tiles and overlay waveform. */
+@keyframes demo-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 /* Respect reduced-motion for the decorative hero animation. */
 @media (prefers-reduced-motion: reduce) {
   *,

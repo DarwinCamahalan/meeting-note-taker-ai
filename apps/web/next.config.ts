@@ -6,7 +6,7 @@ import { withSentryConfig } from '@sentry/nextjs';
  *
  * Security headers mirror `docs/11-web-landing.md §9`. Installer binaries are
  * never served here — `/api/latest-release` returns only URLs (see the route
- * handler). Phase 2 adds the R3F hero + `optimizePackageImports`; kept lean now.
+ * handler).
  */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -24,11 +24,6 @@ const nextConfig: NextConfig = {
   // Compile the workspace TypeScript packages the web imports from source
   // (not prebuilt) so Vercel/Next build them without a separate prebuild step.
   transpilePackages: ['@cue/types', '@cue/sdk'],
-  // Tree-shake drei's helper barrel so only the primitives the hero uses ship
-  // in the lazy 3D chunk (docs/11-web-landing.md §4.4).
-  experimental: {
-    optimizePackageImports: ['@react-three/drei'],
-  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
