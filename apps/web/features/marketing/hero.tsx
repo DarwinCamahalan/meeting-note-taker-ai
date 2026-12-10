@@ -1,14 +1,11 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/config/site';
-import { Hero3D } from '@/components/hero/Hero3D';
+import { HeroDemo } from './hero-demo/hero-demo';
 
 /**
- * Landing hero. This Server Component holds the crawlable H1 + value-prop copy
- * and CTAs; the decorative WebGL visual is the client-only, code-split
- * {@link Hero3D} (three/@react-three loaded via `next/dynamic ssr:false`, with a
- * static poster fallback for reduced-motion / offscreen / no-WebGL clients).
- * No `three` import reaches this file, so the initial route JS stays lean
- * (docs/11-web-landing.md §4).
+ * Landing hero. This Server Component holds the crawlable H1, value-prop copy
+ * and CTAs; beside them the client {@link HeroDemo} plays a short example of
+ * the product at work on a call (plain HTML and CSS, no WebGL).
  */
 export function Hero() {
   return (
@@ -43,7 +40,7 @@ export function Hero() {
           </p>
         </div>
 
-        <Hero3D />
+        <HeroDemo />
       </div>
     </section>
   );

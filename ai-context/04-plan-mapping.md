@@ -20,7 +20,7 @@ The plan is aspirational and detailed; the code is a **thin, honest slice** of i
 | `02-system-architecture` | `services/*` + `apps/*` + `packages/*` wiring | High | Hot path is **gRPC bidi** ws-gateway↔ai-orchestrator (ADR A01). Redis off the audio path. See [`01-architecture-as-built.md`](01-architecture-as-built.md). |
 | `03-repository-structure` | The 12-workspace monorepo | High | `services/api` canonical (A03); single `packages/config/tsconfig.base.json` (A05). |
 | `10-desktop-app` | `apps/desktop` | Medium | Content protection + mic capture + PKCE + updater real. **Loopback capture stubbed.** WS ticket handshake per S-07 intent. |
-| `11-web-landing` | `apps/web` | High | Landing/pricing/download/activate + Three.js hero + `/api/latest-release` + `/admin`. |
+| `11-web-landing` | `apps/web` | High | Landing/pricing/download/activate + `/api/latest-release` + `/admin`. **Hero deviates:** the plan's R3F/Three.js hero (§4) was replaced by a plain HTML/CSS product demo (a call with the overlay transcribing and suggesting), so `three`/`@react-three/*` are no longer dependencies. |
 | `12-design-system` | overlay + web UI components | Medium | Applied ad hoc in components; no separate published token package. |
 | `13-engineering-standards` | code-splitting, strict TS, CI gates | High | `<700 LOC`, hooks/utils/types split obeyed. CI supply-chain gates real; **e2e latency gate not implemented**. |
 | `14-test-plan` | — | **Low** | Unit tests exist per package; the utterance→painted-token latency harness + gateway e2e are **not built**. |

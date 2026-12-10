@@ -33,7 +33,7 @@ repo root
 | `@cue/ai-orchestrator` | `services/ai-orchestrator` | `core`, `db`, `observability`, `proto`, `types`, `config` | **gRPC server (:50051).** Wraps `@cue/core` per stream, adds RAG context + regional admission control. |
 | `@cue/ws-gateway` | `services/ws-gateway` | `observability`, `proto`, `types`, `config` | **WS↔gRPC bridge (:3002).** Ticket auth, backpressure, resume — transport only, no AI logic. Note: does **not** depend on `@cue/core` or `@cue/db`. |
 | `@cue/desktop` | `apps/desktop` | `core`, `sdk`, `types`, `config` | **Electron overlay.** Content-protection, typed contextBridge IPC, mic capture, React 19 UI, PKCE auth, opt-in ws-gateway client, signed auto-update. Runs `@cue/core` in-process by default. |
-| `@cue/web` | `apps/web` | `sdk`, `types`, `config` | **Next.js 15.** landing/pricing/download/activate + Three.js hero + `/api/latest-release` + `/admin` console. |
+| `@cue/web` | `apps/web` | `sdk`, `types`, `config` | **Next.js 15.** landing/pricing/download/activate + product demo hero + `/api/latest-release` + `/admin` console. |
 
 ### Two things worth internalising from the edges
 

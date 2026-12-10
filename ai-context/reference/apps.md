@@ -211,10 +211,10 @@ Key env vars: `CUE_BACKEND` (`local`|`gateway`), `CUE_API_BASE_URL` (default `ht
 
 ## 2. `apps/web` — `@cue/web`
 
-Next.js 15 (App Router, RSC-first) marketing + download + activation + **enterprise admin console**. Built in Phase 1 (landing/pricing/download/activate + release feed), Phase 2 (Three.js hero + Stripe Checkout), Phase 3 (SSO sign-in + admin console), Phase 4 (Sentry + PostHog analytics).
+Next.js 15 (App Router, RSC-first) marketing + download + activation + **enterprise admin console**. Built in Phase 1 (landing/pricing/download/activate + release feed), Phase 2 (hero visual + Stripe Checkout; the Three.js hero was later replaced by an HTML/CSS product demo), Phase 3 (SSO sign-in + admin console), Phase 4 (Sentry + PostHog analytics).
 
 - **Package:** `@cue/web` (private, `type: module`)
-- **Stack:** Next `^15`, React `^19`, Tailwind v4 (`@tailwindcss/postcss`), `@react-three/fiber` `^9` + `@react-three/drei` `^10` + `three` `^0.171` (hero), `posthog-js`, `@sentry/nextjs`.
+- **Stack:** Next `^15`, React `^19`, Tailwind v4 (`@tailwindcss/postcss`), `posthog-js`, `@sentry/nextjs`.
 - **Consumes** `@cue/sdk` (`CueApiClient`) + `@cue/types` — the same typed contracts the desktop app and services use.
 
 ### 2.1 Route map
@@ -248,17 +248,23 @@ flowchart TD
 
 ### 2.2 Landing + marketing — `features/marketing/*`
 
-`page.tsx` is orchestration only; each section is a focused RSC in `features/marketing/`: `hero.tsx`, `value-props.tsx`, `use-cases.tsx`, `cta-band.tsx`, plus `site-nav.tsx`, `site-footer.tsx`, `wordmark.tsx`, `overlay-mock.tsx`, and copy in `content.ts`. The crawlable H1/value-prop copy lives in the Server Component `Hero`; only the decorative visual is client-side.
+`page.tsx` is orchestration only; each section is a focused RSC in `features/marketing/`: `hero.tsx`, `value-props.tsx`, `use-cases.tsx`, `cta-band.tsx`, plus `site-nav.tsx`, `site-footer.tsx`, `wordmark.tsx`, and copy in `content.ts`. The crawlable H1/value-prop copy lives in the Server Component `Hero`; only the demo beside it is client-side.
 
-### 2.3 The Three.js hero — `components/hero/*`
+### 2.3 The hero demo — `features/marketing/hero-demo/*`
 
-The WebGL hero is aggressively code-split and gated so it never hurts the initial route:
+The hero shows the product at work instead of an abstract visual: a video call with the AssistMe overlay on top. The overlay types out a live transcript of both sides, "thinks", then streams a suggestion grounded in the user's own material, with its source shown ("From Q3 account review.pdf"). It plays three scripted examples in turn (sales call, support, team meeting), and a switcher below lets the visitor pick one. Plain HTML + Tailwind, no WebGL and no extra dependencies.
 
-- `components/hero/Hero3D.tsx` (client): loads `./scene` via `next/dynamic(..., { ssr: false })`. Mounts the scene **only** when WebGL is available (`detectWebGl()`) **and** motion is allowed (`useReducedMotion`) **and** the hero is near-viewport with the tab focused (`useInView`, `rootMargin: '200px'`). Otherwise renders the static `HeroPoster`.
-- `components/hero/scene.tsx` is the **only** file importing `three` / `@react-three/*` — a procedural glassy overlay card floating over a blurred "meeting" plane. No HDR/`.glb` assets (works offline). Power discipline: `frameloop="demand"` + a `Ticker` that only `invalidate()`s while un-paused, so a scrolled-away/backgrounded hero idles the GPU (`Scene({ paused })`).
-- `next.config.ts` uses `experimental.optimizePackageImports: ['@react-three/drei']` to tree-shake the drei barrel.
+| File | Role |
+|---|---|
+| `hero-demo.tsx` (client) | Orchestrates: `useInView` + `useReducedMotion` gate `useDemoPlayback`. The picture is `aria-hidden`; the switcher stays accessible. Every example's finished overlay is drawn invisibly in the same grid cell, so the hero keeps the tallest example's height and nothing below it moves. |
+| `scenarios.ts` | The three scripted examples (`DEMO_SCENARIOS`). Invented names and companies only. |
+| `utils.ts` | Timing constants, `scenarioDuration()` and the pure `frameAt(scenario, elapsed)` that returns what is on screen at any moment. |
+| `hooks/use-demo-playback.ts` | `requestAnimationFrame` clock; holds while not playing, advances to the next example at the end. With `complete` (reduced motion) every example is shown finished. |
+| `hooks/use-in-view.ts`, `hooks/use-reduced-motion.ts` | Pause offscreen or in a background tab; respect `prefers-reduced-motion`. |
+| `meeting-window.tsx`, `assist-overlay.tsx`, `scenario-switcher.tsx`, `icons.tsx` | Presentational pieces. The talking-bars animation is `@keyframes demo-bar` in `app/globals.css`. |
+| `types.ts` | `DemoScenario`, `DemoFrame` and friends. |
 
-This keeps the ~600KB `three` bundle in a separate async chunk, out of the RSC/SSR payload and initial route JS (per `docs/11-web-landing.md §4`).
+The previous R3F/Three.js hero (`components/hero/*`, `overlay-mock.tsx`) and the `three`/`@react-three/*` dependencies were removed with it.
 
 ### 2.4 Pricing → Stripe Checkout — `features/pricing/*`
 
@@ -345,7 +351,7 @@ Key env vars (all optional in dev — the app degrades gracefully): `NEXT_PUBLIC
 | Desktop signed auto-update verification code | **Real + unit-tested**, but no real pinned key bundled (`BUNDLED_..._KEY = ''`) → disabled until keyed |
 | Desktop packaging/signing/notarization | **Config complete**, requires CI certs/creds not in repo |
 | Web landing/pricing/download/activate/signin | **Real** |
-| Web Three.js hero | **Real**, gated + code-split |
+| Web hero product demo | **Real**, HTML/CSS, pauses offscreen, static under reduced motion |
 | Web release feed | **Real handler**, but points at **placeholder** CDN URLs (empty hashes/sig) |
 | Web Stripe Checkout / admin console / SSO | **Real client**, depend on `services/api` contracts |
 | Web analytics (PostHog) + Sentry | **Real**, inert without keys/DSN |

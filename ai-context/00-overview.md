@@ -23,7 +23,7 @@ Positioning (from [`../RULES.md`](../RULES.md) and the plan): interview **prep a
 | Surface | Workspace | What the user sees |
 |---------|-----------|--------------------|
 | **Desktop overlay** | [`@cue/desktop`](reference/apps.md) | The capture-excluded Electron overlay: Start/Stop a listening session, live transcript + streaming cues, `Cmd/Ctrl+\` to toggle. This is the product. |
-| **Marketing / download web** | [`@cue/web`](reference/apps.md) | Next.js 15 site: landing (Three.js hero), pricing → Stripe Checkout, download, device `/activate`, `/api/latest-release` signed feed. |
+| **Marketing / download web** | [`@cue/web`](reference/apps.md) | Next.js 15 site: landing (live product demo hero), pricing → Stripe Checkout, download, device `/activate`, `/api/latest-release` signed feed. |
 | **Admin console** | [`@cue/web`](reference/apps.md) `/admin` | Role-gated org management: members/roles/invites, WorkOS SSO connections, settings, Team seat billing. |
 | **Backend API** | [`@cue/api`](reference/services.md) | The BFF the apps call: auth, sessions, documents/RAG, billing, entitlements, usage, SSO/SCIM, RBAC, admin, health. |
 

@@ -157,7 +157,7 @@ and the Phase 1 TODO list.
 ## Getting started — Phase 2 (RAG, billing, signed auto-update)
 
 Phase 2 adds retrieval-augmented cues, Stripe billing + entitlements, a
-Three.js web hero, and a signed desktop auto-update / packaging path. All of it
+web hero, and a signed desktop auto-update / packaging path. All of it
 is **additive** — the Phase 0 local desktop pipeline and the Phase 1 gateway
 path keep working unchanged; RAG, billing, and auto-update are opt-in and
 degrade cleanly when their env vars are unset.
@@ -280,11 +280,13 @@ dev build never fails for missing certs. After electron-builder emits
 `latest*.yml`, the release pipeline minisign-signs it **out of band** with a key
 that lives only in CI — never alongside the R2/S3 artifact-host credentials.
 
-### Web hero (Three.js)
+### Web hero (product demo)
 
-`apps/web` renders a `@react-three/fiber` + `@react-three/drei` hero loaded via
-`next/dynamic({ ssr: false })` with a static poster fallback, honoring
-`prefers-reduced-motion` and code-split so it never bloats first paint. Pricing
+`apps/web` shows the product at work beside the H1: a video call with the
+AssistMe overlay transcribing both sides and suggesting a reply from the user's
+own notes, cycling through a sales call, a support call and a team meeting. It
+is plain HTML + Tailwind (`features/marketing/hero-demo/`), pauses offscreen and
+shows each example finished under `prefers-reduced-motion`. Pricing
 CTAs wire to Stripe Checkout through `@cue/sdk`. No new env vars are required for
 the web surface beyond the Phase 1 set.
 
