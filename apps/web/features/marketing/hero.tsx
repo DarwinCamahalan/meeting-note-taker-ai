@@ -31,8 +31,8 @@ export function Hero() {
             <Link href="/download" className="btn-primary">
               Download for free
             </Link>
-            <Link href="/pricing" className="btn-secondary">
-              See pricing
+            <Link href="/live" className="btn-secondary">
+              Watch the live pipeline
             </Link>
           </div>
           <p className="mt-4 text-sm text-white/40">
