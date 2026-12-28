@@ -1,6 +1,52 @@
 # meeting-note-taker-ai
 A Meeting note taker powered by AI
 
+## Quick start — live pipeline console (`/live`, no keys needed)
+
+The fastest way to see the real-time pipeline is the web console at `/live`.
+It runs from `apps/web` alone (no database, no backend services, no keys):
+
+```bash
+nvm use                                   # Node 22
+pnpm install
+pnpm --filter @cue/types --filter @cue/sdk build   # web imports their built output
+pnpm --filter @cue/web dev                # http://localhost:3000/live
+# port 3000 taken? pnpm --filter @cue/web exec next dev --port 3210
+```
+
+The page shows one request travelling **audio → transcript → decide → Claude →
+suggestion**, with the latency of each step:
+
+- **Transcript** — interim text while someone talks, then finals put back in
+  sequence order by a reorder buffer (a late segment holds later ones; a
+  redelivered segment is dropped).
+- **Decide** — a simple, explainable turn detector: answer only the other
+  party's questions, skip small talk, and wait for a short end-of-turn silence
+  (500 ms) before asking.
+- **Claude** — `POST /api/live/cue` streams the answer as NDJSON. A newer
+  question aborts the in-flight request with its `AbortController`; the server
+  aborts the upstream call too, and the old card is marked *cancelled: stale*.
+  Frames for an id that is no longer active are ignored.
+- **Idempotency** — every request carries `${sessionId}:${triggerSeq}`. The
+  client never sends a key twice, and the server replays a finished key from
+  memory (409 while it is still in flight). *Re-send last* demonstrates it.
+- **Correlation ids** — each cue id is sent as `x-correlation-id` and appears in
+  both the on-screen event log and the server's JSON log lines (no transcript
+  text is logged, only sizes and timings).
+
+**Modes.** Without `ANTHROPIC_API_KEY` the page runs in **Demo mode** (badge and
+banner say so): a scripted sample call is replayed with simulated STT timing,
+and the server streams scripted answers with model-like timing; no model is
+called. With a key in `apps/web/.env.local` (see `apps/web/.env.example`) the
+same route streams from `claude-haiku-4-5` (override with `LIVE_CUE_MODEL`;
+`LIVE_DEMO_MODE=1` forces demo mode). Inputs: **Scripted call**, **Microphone**
+(the browser's Web Speech API, where available; Chrome sends audio to Google's
+recognizer) and **Type** (each typed line becomes the next segment).
+
+Code: `apps/web/features/live/` (types, utils, hooks, components),
+`apps/web/lib/live/` (server: Claude/demo token sources, idempotency store,
+logging) and `apps/web/app/api/live/{cue,status}/route.ts`.
+
 ## Getting started — Phase 0 spike
 
 Phase 0 proves the thinnest end-to-end thread — **microphone audio → Deepgram

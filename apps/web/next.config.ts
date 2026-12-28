@@ -8,15 +8,18 @@ import { withSentryConfig } from '@sentry/nextjs';
  * never served here — `/api/latest-release` returns only URLs (see the route
  * handler).
  */
-const securityHeaders = [
+const baseHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   {
     key: 'Strict-Transport-Security',
     value: 'max-age=63072000; includeSubDomains; preload',
   },
 ];
+
+/** Microphone stays blocked everywhere except `/live`, whose mic source needs it. */
+const lockedPermissions = { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' };
+const livePermissions = { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' };
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -24,8 +27,11 @@ const nextConfig: NextConfig = {
   // Compile the workspace TypeScript packages the web imports from source
   // (not prebuilt) so Vercel/Next build them without a separate prebuild step.
   transpilePackages: ['@cue/types', '@cue/sdk'],
-  async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders }];
+  headers() {
+    return Promise.resolve([
+      { source: '/((?!live$).*)', headers: [...baseHeaders, lockedPermissions] },
+      { source: '/live', headers: [...baseHeaders, livePermissions] },
+    ]);
   },
 };
 
