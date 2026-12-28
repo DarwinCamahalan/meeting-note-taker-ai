@@ -117,4 +117,4 @@ export const DEMO_ANSWERS: Readonly<Record<string, string>> = {
 
 /** Fallback when a demo request has no scripted answer (e.g. mic input in demo mode). */
 export const DEMO_FALLBACK_ANSWER =
-  'Demo mode has no model behind it, so this is a placeholder. Add ANTHROPIC_API_KEY to apps/web/.env.local to get real Claude suggestions for live speech.';
+  'Demo mode has no model behind it, so this is a placeholder. Add ANTHROPIC_API_KEY or OPENAI_API_KEY to apps/web/.env.local to get real suggestions for live speech.';

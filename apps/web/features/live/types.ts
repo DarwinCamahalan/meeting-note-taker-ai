@@ -1,7 +1,7 @@
 /**
  * Types for the live pipeline console (`/live`): a transcript source feeds
- * ordered segments into a turn detector, which decides when to ask Claude for
- * a suggestion and cancels the ones that go stale.
+ * ordered segments into a turn detector, which decides when to ask the model
+ * (Claude or OpenAI) for a suggestion and cancels the ones that go stale.
  */
 
 /** Who is talking. `them` is the other party; `you` is the AssistMe user. */
@@ -10,8 +10,8 @@ export type Speaker = 'them' | 'you';
 /** Where transcript events come from. */
 export type SourceKind = 'demo' | 'mic' | 'typed';
 
-/** How the server answers cue requests: scripted replay, or Claude with a key. */
-export type CueMode = 'demo' | 'claude';
+/** How the server answers cue requests: scripted replay, or a real model (Claude or OpenAI). */
+export type CueMode = 'demo' | 'claude' | 'openai';
 
 /** One scripted utterance in a demo scenario. */
 export interface ScriptedUtterance {

@@ -1,4 +1,5 @@
 import type { LiveStatus, SourceKind } from '../types';
+import { providerLabel } from '../utils/format';
 
 const INPUT: Record<SourceKind, string> = {
   demo: 'Input: a scripted sample call with simulated STT timing, including one late and one duplicate segment.',
@@ -16,7 +17,7 @@ export function ModeBanner({ status, source, micError }: { status: LiveStatus | 
   const demo = status.mode === 'demo';
   const headline = demo
     ? 'Demo mode: answers are scripted text streamed with model-like timing. No model is called.'
-    : `Live: answers stream from ${status.model}. Cancelling a card aborts the upstream request.`;
+    : `Live: answers stream from ${providerLabel(status.mode)} ${status.model}. Cancelling a card aborts the upstream request.`;
 
   return (
     <details
@@ -34,7 +35,7 @@ export function ModeBanner({ status, source, micError }: { status: LiveStatus | 
       </summary>
       <div className="mt-2 space-y-1 border-t border-white/10 pt-2 text-white/75">
         {source === 'demo' ? <p>{INPUT[source]}</p> : null}
-        {demo ? <p>Set ANTHROPIC_API_KEY in apps/web/.env.local to get real Claude answers through the same route.</p> : null}
+        {demo ? <p>Set ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY (OpenAI) in apps/web/.env.local to get real answers through the same route.</p> : null}
         <p>
           Real in every mode: sequence ordering, duplicate drop, the end-of-turn decision, streaming over fetch,
           AbortController cancel (client and server), idempotency keys and correlation ids.

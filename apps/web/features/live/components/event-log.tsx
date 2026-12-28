@@ -15,7 +15,7 @@ const STAGE: Record<StageId, string> = {
   audio: 'audio',
   transcript: 'transcript',
   decide: 'decide',
-  claude: 'claude',
+  claude: 'model',
   suggestion: 'suggestion',
 };
 

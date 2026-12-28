@@ -34,7 +34,7 @@ function Arrow({ active }: { active: boolean }) {
   );
 }
 
-/** Audio → Transcript → Decide → Claude → Suggestion, with per-step latency for the latest cue. */
+/** Audio → Transcript → Decide → Model (Claude or OpenAI) → Suggestion, with per-step latency for the latest cue. */
 export function PipelineStrip({ stages }: { stages: readonly StageView[] }) {
   return (
     <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:items-stretch lg:gap-0" aria-label="Pipeline stages">

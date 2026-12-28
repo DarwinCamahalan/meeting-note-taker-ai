@@ -10,7 +10,7 @@
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "tsx --test \"features/**/*.test.ts\""
+    "test": "tsx --test \"features/**/*.test.ts\" \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@cue/sdk": "workspace:*",

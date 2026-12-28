@@ -14,7 +14,7 @@ pnpm --filter @cue/web dev                # http://localhost:3000/live
 # port 3000 taken? pnpm --filter @cue/web exec next dev --port 3210
 ```
 
-The page shows one request travelling **audio → transcript → decide → Claude →
+The page shows one request travelling **audio → transcript → decide → model →
 suggestion**, with the latency of each step:
 
 - **Transcript** — interim text while someone talks, then finals put back in
@@ -23,7 +23,7 @@ suggestion**, with the latency of each step:
 - **Decide** — a simple, explainable turn detector: answer only the other
   party's questions, skip small talk, and wait for a short end-of-turn silence
   (500 ms) before asking.
-- **Claude** — `POST /api/live/cue` streams the answer as NDJSON. A newer
+- **Model** (Claude or OpenAI) — `POST /api/live/cue` streams the answer as NDJSON. A newer
   question aborts the in-flight request with its `AbortController`; the server
   aborts the upstream call too, and the old card is marked *cancelled: stale*.
   Frames for an id that is no longer active are ignored.
@@ -34,18 +34,27 @@ suggestion**, with the latency of each step:
   both the on-screen event log and the server's JSON log lines (no transcript
   text is logged, only sizes and timings).
 
-**Modes.** Without `ANTHROPIC_API_KEY` the page runs in **Demo mode** (badge and
-banner say so): a scripted sample call is replayed with simulated STT timing,
-and the server streams scripted answers with model-like timing; no model is
-called. With a key in `apps/web/.env.local` (see `apps/web/.env.example`) the
-same route streams from `claude-haiku-4-5` (override with `LIVE_CUE_MODEL`;
-`LIVE_DEMO_MODE=1` forces demo mode). Inputs: **Scripted call**, **Microphone**
+**Modes.** Without a key the page runs in **Demo mode** (badge and banner say
+so): a scripted sample call is replayed with simulated STT timing, and the
+server streams scripted answers with model-like timing; no model is called.
+Put a key in `apps/web/.env.local` (copy `apps/web/.env.example`) and restart
+the server to get real answers through the same route; the badge then reads
+e.g. `Live · gpt-6.2-sol`:
+
+| Env | Provider | Default model (override) |
+|-----|----------|--------------------------|
+| `ANTHROPIC_API_KEY` | Claude | `claude-haiku-4-5` (`LIVE_CUE_MODEL`) |
+| `OPENAI_API_KEY` | OpenAI Chat Completions | `gpt-6.2-sol` (`LIVE_OPENAI_MODEL`) |
+
+With both keys Claude wins unless `LIVE_PROVIDER=openai` (or `anthropic`,
+`demo`) says otherwise; `LIVE_DEMO_MODE=1` forces demo mode. A bad key, a rate
+limit or a provider outage shows as an error card on the suggestion. Inputs: **Scripted call**, **Microphone**
 (the browser's Web Speech API, where available; Chrome sends audio to Google's
 recognizer) and **Type** (each typed line becomes the next segment).
 
 Code: `apps/web/features/live/` (types, utils, hooks, components),
-`apps/web/lib/live/` (server: Claude/demo token sources, idempotency store,
-logging) and `apps/web/app/api/live/{cue,status}/route.ts`.
+`apps/web/lib/live/` (server: provider selection, Claude/OpenAI/demo token
+sources, SSE parser, idempotency store, logging) and `apps/web/app/api/live/{cue,status}/route.ts`.
 
 ## Getting started — Phase 0 spike
 
