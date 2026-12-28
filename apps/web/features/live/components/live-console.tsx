@@ -36,7 +36,7 @@ export function LiveConsole() {
           <div className="hidden h-8 w-px bg-white/15 sm:block" />
           <div>
             <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Live pipeline</h1>
-            <p className="text-sm text-white/55">audio → transcript → decide → Claude → suggestion</p>
+            <p className="text-sm text-white/55">audio → transcript → decide → model → suggestion</p>
           </div>
         </div>
         <ConsoleControls

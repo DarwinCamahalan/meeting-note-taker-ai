@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { LiveStatus } from '../types';
 
-/** Reads which mode the server's cue route is in (scripted demo or Claude). */
+/** Reads which mode the server's cue route is in (scripted demo, Claude or OpenAI). */
 export function useLiveStatus(): LiveStatus | null {
   const [status, setStatus] = useState<LiveStatus | null>(null);
   useEffect(() => {

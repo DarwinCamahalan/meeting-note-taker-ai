@@ -1,6 +1,7 @@
 import type { CueFrame, CueRequestBody } from '@/features/live/types';
 import { claudeTokens } from './claude-source';
 import { liveConfig } from './config';
+import { openAiTokens } from './openai-source';
 import { demoTokens } from './demo-source';
 import { complete, release } from './idempotency-store';
 import { liveLog } from './log';
@@ -32,12 +33,12 @@ export function replayResponse(body: CueRequestBody, cached: { text: string; non
 }
 
 /**
- * Streams one cue as NDJSON frames. The upstream token source (Claude or the
- * scripted demo) runs under an AbortController tied to the client request,
+ * Streams one cue as NDJSON frames. The upstream token source (Claude, OpenAI
+ * or the scripted demo) runs under an AbortController tied to the client request,
  * so a cancelled suggestion stops the model call as well as the UI.
  */
 export function streamCueResponse(body: CueRequestBody, requestSignal: AbortSignal): Response {
-  const { mode, model, apiKey } = liveConfig();
+  const { provider, mode, model, apiKey } = liveConfig();
   const upstream = new AbortController();
   const onClientAbort = (): void => upstream.abort(new Error('client aborted'));
   requestSignal.addEventListener('abort', onClientAbort, { once: true });
@@ -58,9 +59,11 @@ export function streamCueResponse(body: CueRequestBody, requestSignal: AbortSign
       try {
         controller.enqueue(frame({ type: 'meta', cueId: body.cueId, mode, model }));
         const tokens: AsyncGenerator<string, 'none' | 'text'> =
-          mode === 'claude' && apiKey
+          provider === 'anthropic' && apiKey
             ? claudeTokens(body, { apiKey, model, signal: upstream.signal })
-            : demoTokens(body.answerKey, upstream.signal);
+            : provider === 'openai' && apiKey
+              ? openAiTokens(body, { apiKey, model, signal: upstream.signal })
+              : demoTokens(body.answerKey, upstream.signal);
 
         let step = await tokens.next();
         while (!step.done) {

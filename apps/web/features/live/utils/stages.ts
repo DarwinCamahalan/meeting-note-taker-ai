@@ -1,4 +1,5 @@
 import type { Cue, StageState, StageView } from '../types';
+import { providerLabel } from './format';
 import type { PipelineState } from './pipeline-reducer';
 
 /**
@@ -65,7 +66,7 @@ export function deriveStages(state: PipelineState, running: boolean, sourceLabel
     },
     {
       id: 'claude',
-      label: cue?.mode === 'demo' ? 'Claude (demo)' : 'Claude',
+      label: providerLabel(cue?.mode),
       detail: claudeState === 'active' ? 'time to first token' : claudeState === 'cancelled' ? 'aborted' : (cue?.model ?? 'idle'),
       state: claudeState,
       ...(l.ttft !== undefined ? { latencyMs: l.ttft } : {}),

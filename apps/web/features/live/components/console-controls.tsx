@@ -1,4 +1,5 @@
 import type { LiveStatus, SourceKind } from '../types';
+import { providerLabel } from '../utils/format';
 
 function ModeBadge({ status }: { status: LiveStatus | null }) {
   if (!status) {
@@ -13,7 +14,10 @@ function ModeBadge({ status }: { status: LiveStatus | null }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/50 bg-emerald-300/15 px-3 py-1 text-sm font-semibold text-emerald-100">
+    <span
+      title={`Answers from ${providerLabel(status.mode)}`}
+      className="inline-flex items-center gap-2 rounded-full border border-emerald-300/50 bg-emerald-300/15 px-3 py-1 text-sm font-semibold text-emerald-100"
+    >
       <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
       Live · {status.model}
     </span>

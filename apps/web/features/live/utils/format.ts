@@ -1,4 +1,12 @@
-import type { Cue, CueLatency, SessionMetrics } from '../types';
+import type { Cue, CueLatency, CueMode, SessionMetrics } from '../types';
+
+/** Human name of the backend behind a mode, for badges and the pipeline strip. */
+export function providerLabel(mode: CueMode | undefined): string {
+  if (mode === 'claude') return 'Claude';
+  if (mode === 'openai') return 'OpenAI';
+  if (mode === 'demo') return 'Model (demo)';
+  return 'Model';
+}
 
 /** Short random id with a readable prefix, e.g. `cue_7f3a9c`. */
 export function shortId(prefix: string): string {
