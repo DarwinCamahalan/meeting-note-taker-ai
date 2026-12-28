@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AudioChunk, CueEvent, SessionState, TranscriptEvent } from '@cue/types';
 import { ClaudeCueClient } from '../llm/claude-cue-client.js';
+import { OpenAiCueClient } from '../llm/openai-cue-client.js';
 import type { RagConfig } from '../types.js';
 import {
   SESSION_RAG_BUDGET,
@@ -99,7 +100,7 @@ export class CueOrchestrator implements CuePipeline {
             })
           : new LocalWhisperSttClient(config.whisper);
       this.llm = new ResilientCueClient({
-        client: new ClaudeCueClient({ apiKey: config.anthropicApiKey }),
+        client: createCueClient(config),
         degradation,
         ...(config.reliability?.slowTtftMs !== undefined
           ? { slowTtftMs: config.reliability.slowTtftMs }
@@ -111,7 +112,7 @@ export class CueOrchestrator implements CuePipeline {
         provider === 'deepgram'
           ? new DeepgramSttClient({ apiKey: requireDeepgramKey(config) })
           : new LocalWhisperSttClient(config.whisper);
-      this.llm = new ClaudeCueClient({ apiKey: config.anthropicApiKey });
+      this.llm = createCueClient(config);
     }
     this.stt.onTranscript((t) => this.handleTranscript(t));
     this.rag = config.rag?.provider;
@@ -285,4 +286,21 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | undefined> {
       },
     );
   });
+}
+
+/** Which provider generates cues for this config (see {@link OrchestratorConfig.llmProvider}). */
+export function resolveLlmProvider(config: OrchestratorConfig): 'anthropic' | 'openai' {
+  if (config.llmProvider) return config.llmProvider;
+  if (config.anthropicApiKey) return 'anthropic';
+  return config.openaiApiKey ? 'openai' : 'anthropic';
+}
+
+function createCueClient(config: OrchestratorConfig): ClaudeCueClient | OpenAiCueClient {
+  if (resolveLlmProvider(config) === 'openai') {
+    return new OpenAiCueClient({
+      apiKey: config.openaiApiKey ?? '',
+      ...(config.openaiModel ? { model: config.openaiModel } : {}),
+    });
+  }
+  return new ClaudeCueClient({ apiKey: config.anthropicApiKey });
 }

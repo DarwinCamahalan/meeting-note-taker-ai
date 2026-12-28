@@ -83,8 +83,12 @@ export interface AppStatus {
   sttProvider: 'deepgram' | 'local-whisper';
   /** Local-whisper model name (when sttProvider is local-whisper). */
   whisperModel: string;
-  /** Whether an Anthropic key is configured (cue generation works). */
+  /** Whether an Anthropic key is configured. */
   anthropicKeyPresent: boolean;
+  /** Provider generating live cues, or null when no model key is set (transcription only). */
+  cueProvider?: 'anthropic' | 'openai' | null;
+  /** Model id generating cues (when cueProvider is set). */
+  cueModel?: string;
   /** Pipeline backend: in-process `local` or `gateway`. */
   backend: 'local' | 'gateway';
   /** App version (from package.json). */

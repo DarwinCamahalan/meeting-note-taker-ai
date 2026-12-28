@@ -109,9 +109,12 @@ export function SettingsPage({ data }: { data: DashboardData }): React.JSX.Eleme
             {status?.sttProvider === 'deepgram' ? 'Deepgram (cloud)' : 'Local Whisper — free'}
           </Badge>
         </Field>
-        <Field label="Cues (Claude)" hint="AI cues require an Anthropic API key in the environment.">
-          {status?.anthropicKeyPresent ? (
-            <Badge tone="ok">Anthropic key detected</Badge>
+        <Field label="Cues (AI model)" hint="Uses ANTHROPIC_API_KEY if set, otherwise OPENAI_API_KEY (CUE_OPENAI_MODEL picks the model).">
+          {status?.cueProvider ? (
+            <Badge tone="ok">
+              {status.cueProvider === 'openai' ? 'OpenAI' : 'Anthropic'}
+              {status.cueModel ? ` · ${status.cueModel}` : ''}
+            </Badge>
           ) : (
             <Badge tone="warn">Not set — transcription only</Badge>
           )}

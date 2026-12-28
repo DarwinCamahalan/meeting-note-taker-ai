@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { app, BrowserWindow } from 'electron';
-import type { CuePipeline } from '@cue/core';
+import { DEFAULT_OPENAI_CUE_MODEL, type CuePipeline } from '@cue/core';
 import type { AppStatus, SessionKind } from '@cue/types';
 import { createDashboardWindow, createOverlayWindow } from './window';
 import { registerDisplayMediaHandler } from './loopback';
@@ -19,14 +19,24 @@ import { startAutoUpdate, stopAutoUpdate } from './updater';
  * (default `local`); STT defaults to free local-whisper unless Deepgram is set.
  */
 
-/** Read the Anthropic key, warning loudly if absent (cues need it). */
+/** Read the Anthropic key; cues fall back to OpenAI when it is absent. */
 function readAnthropicKey(): string {
-  const value = process.env['ANTHROPIC_API_KEY'];
-  if (!value) {
-    console.error('[cue] Missing ANTHROPIC_API_KEY; set it in .env before starting a session.');
-    return '';
-  }
-  return value;
+  return process.env['ANTHROPIC_API_KEY']?.trim() ?? '';
+}
+
+/** Read the OpenAI key (used for cues when there is no Anthropic key). */
+function readOpenAiKey(): string {
+  return process.env['OPENAI_API_KEY']?.trim() ?? '';
+}
+
+/** Which model provider generates cues, or null when neither key is set. */
+function resolveCueProvider(): 'anthropic' | 'openai' | null {
+  const forced = process.env['CUE_LLM_PROVIDER'];
+  if (forced === 'anthropic' || forced === 'openai') return forced;
+  if (readAnthropicKey()) return 'anthropic';
+  if (readOpenAiKey()) return 'openai';
+  console.error('[cue] No ANTHROPIC_API_KEY or OPENAI_API_KEY; cues are off (transcription only).');
+  return null;
 }
 
 const VALID_SESSION_KINDS: readonly SessionKind[] = [
@@ -73,10 +83,16 @@ async function bootstrap(): Promise<void> {
         ? 'deepgram'
         : 'local-whisper';
 
+  const cueProvider = resolveCueProvider();
+  const openaiModel = process.env['CUE_OPENAI_MODEL']?.trim() || DEFAULT_OPENAI_CUE_MODEL;
+
   pipeline = createPipeline({
     backend,
     local: {
       anthropicApiKey: readAnthropicKey(),
+      openaiApiKey: readOpenAiKey(),
+      openaiModel,
+      ...(cueProvider ? { llmProvider: cueProvider } : {}),
       sttProvider,
       ...(process.env['DEEPGRAM_API_KEY']
         ? { deepgramApiKey: process.env['DEEPGRAM_API_KEY'] }
@@ -101,7 +117,9 @@ async function bootstrap(): Promise<void> {
   const getStatus = (): AppStatus => ({
     sttProvider,
     whisperModel: settings.whisperModel,
-    anthropicKeyPresent: Boolean(process.env['ANTHROPIC_API_KEY']),
+    anthropicKeyPresent: Boolean(readAnthropicKey()),
+    cueProvider,
+    ...(cueProvider ? { cueModel: cueProvider === 'openai' ? openaiModel : 'claude-haiku-4-5' } : {}),
     backend,
     appVersion: app.getVersion(),
     platform: process.platform,
