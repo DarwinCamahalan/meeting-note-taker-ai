@@ -10,8 +10,11 @@ Run it from the repo root:
 pnpm --filter @cue/desktop dev
 ```
 
-Secrets come from `.env` at the repo root (`ANTHROPIC_API_KEY`,
-`DEEPGRAM_API_KEY`) — see the root [README](../../README.md).
+Secrets come from the environment (see the root `.env.example`). Cues use
+`ANTHROPIC_API_KEY` when set, otherwise `OPENAI_API_KEY` (model from
+`CUE_OPENAI_MODEL`, default `gpt-6.2-sol`); `DEEPGRAM_API_KEY` is optional
+(speech-to-text defaults to free on-device Whisper). See the root
+[README](../../README.md).
 
 ## Module map
 

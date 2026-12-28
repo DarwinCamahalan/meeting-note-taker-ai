@@ -51,7 +51,17 @@ export interface ReliabilityConfig {
 
 /** Credentials required to construct the pipeline. Read from env in main. */
 export interface OrchestratorConfig {
+  /** Anthropic key for Claude cues. May be empty when OpenAI is used. */
   anthropicApiKey: string;
+  /** OpenAI key for cues; used when no Anthropic key is set (or llmProvider is `openai`). */
+  openaiApiKey?: string;
+  /** OpenAI model for cues; defaults to `gpt-6.2-sol`. */
+  openaiModel?: string;
+  /**
+   * Cue model provider. When omitted: Anthropic if its key is set, else OpenAI
+   * if its key is set, else Anthropic (cues then report a missing key).
+   */
+  llmProvider?: 'anthropic' | 'openai';
   /**
    * Deepgram API key — only required when {@link sttProvider} resolves to
    * `deepgram`. Omit it to run the free, offline `local-whisper` provider.

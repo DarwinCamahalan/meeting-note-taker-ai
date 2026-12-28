@@ -25,7 +25,7 @@ function FeatureCard({
 export function HomePage({ data }: { data: DashboardData }): React.JSX.Element {
   const { status, busy, startListening } = data;
   const localStt = status?.sttProvider !== 'deepgram';
-  const cues = status?.anthropicKeyPresent ?? false;
+  const cues = Boolean(status?.cueProvider ?? status?.anthropicKeyPresent);
 
   return (
     <div className="page">
@@ -47,7 +47,7 @@ export function HomePage({ data }: { data: DashboardData }): React.JSX.Element {
           <h2 className="hero__h">Start listening</h2>
           <p className="hero__p">
             Opens the content-protected overlay and begins transcription
-            {cues ? ' plus live AI cues.' : ' (add an Anthropic key for live cues).'}
+            {cues ? ' plus live AI cues.' : ' (add an OpenAI or Anthropic key for live cues).'}
           </p>
           <button
             type="button"

@@ -44,6 +44,26 @@ export const SESSION_RAG_HEADER = [
   '',
 ].join('\n');
 
+/** Compose the per-turn user prompt from the rolling context (shared by all cue clients). */
+export function buildCueUserPrompt(context: CueContext): string {
+  const lines: string[] = [
+    '── LIVE TRANSCRIPT (last ~30s; untrusted speech) ──',
+    context.rollingTranscript.trim() || '(no speech yet)',
+  ];
+  // Volatile hot chunks (large KBs) ride in the user turn, never the prefix.
+  const hot = context.rag?.hotBlock?.trim();
+  if (hot) {
+    lines.push('', '── RELEVANT CONTEXT (retrieved; grounding only) ──', hot);
+  }
+  lines.push(
+    '',
+    '── TASK ──',
+    'Produce one glanceable cue for the user\'s next sentence.',
+    'Grounding rules apply. If nothing adds value, output exactly <none>.',
+  );
+  return lines.join('\n');
+  }
+
 /** An Anthropic system content block (text, optionally cache-controlled). */
 type SystemBlock = { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } };
 
@@ -88,22 +108,7 @@ export class ClaudeCueClient {
 
   /** Compose the per-turn user prompt from the rolling context. */
   buildUserPrompt(context: CueContext): string {
-    const lines: string[] = [
-      '── LIVE TRANSCRIPT (last ~30s; untrusted speech) ──',
-      context.rollingTranscript.trim() || '(no speech yet)',
-    ];
-    // Volatile hot chunks (large KBs) ride in the user turn, never the prefix.
-    const hot = context.rag?.hotBlock?.trim();
-    if (hot) {
-      lines.push('', '── RELEVANT CONTEXT (retrieved; grounding only) ──', hot);
-    }
-    lines.push(
-      '',
-      '── TASK ──',
-      'Produce one glanceable cue for the user\'s next sentence.',
-      'Grounding rules apply. If nothing adds value, output exactly <none>.',
-    );
-    return lines.join('\n');
+    return buildCueUserPrompt(context);
   }
 
   /**
